@@ -15,8 +15,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <title>GitCity — __REPO_NAME__</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { overflow: hidden; background: #0a0a1a; font-family: 'SF Mono', 'Fira Code', monospace; }
-        #canvas { display: block; }
+        body { overflow: hidden; background: #0a0a1a; font-family: 'SF Mono', 'Fira Code', monospace; touch-action: none; }
+        #canvas { display: block; touch-action: none; }
         #info {
             position: fixed; top: 16px; left: 16px; color: #e0e0ff;
             background: rgba(10, 10, 26, 0.85); padding: 16px 20px;
@@ -75,10 +75,55 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             justify-content: center; background: #0a0a1a; color: #8888aa;
             font-size: 14px; z-index: 999; transition: opacity 0.5s;
         }
+
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            #info {
+                top: 8px; left: 8px; right: 8px; max-width: none;
+                padding: 10px 14px; font-size: 11px;
+            }
+            #info h1 { font-size: 15px; }
+            #info .subtitle { margin-bottom: 6px; }
+            #info .stat { padding: 1px 0; }
+            #legend {
+                top: auto; bottom: 120px; right: 8px; left: 8px;
+                max-height: 30vh; font-size: 10px; padding: 8px 12px;
+            }
+            #legend h2 { font-size: 11px; margin-bottom: 4px; }
+            .legend-item { padding: 2px 0; }
+            .legend-swatch { width: 10px; height: 10px; }
+            #controls {
+                bottom: 72px; gap: 6px; width: calc(100% - 16px);
+                justify-content: center; flex-wrap: wrap;
+            }
+            #controls button {
+                padding: 10px 14px; font-size: 12px; flex: 1;
+                min-width: 0; white-space: nowrap;
+            }
+            #timeline {
+                bottom: 140px; width: calc(100% - 32px); height: 6px;
+            }
+            #tooltip { max-width: 240px; font-size: 10px; padding: 8px 10px; }
+        }
+
+        /* Toggle button for legend on mobile */
+        #legend-toggle {
+            display: none; position: fixed; top: 8px; right: 8px; z-index: 101;
+            background: rgba(30, 30, 56, 0.9); color: #e0e0ff;
+            border: 1px solid #3a3a5a; padding: 8px 12px; border-radius: 6px;
+            cursor: pointer; font-family: inherit; font-size: 12px;
+            backdrop-filter: blur(8px);
+        }
+        @media (max-width: 768px) {
+            #legend-toggle { display: block; }
+            #legend { display: none; }
+            #legend.visible { display: block; }
+        }
     </style>
 </head>
 <body>
     <div id="loading">Building city...</div>
+    <button id="legend-toggle">☰ Citizens</button>
     <div id="info">
         <h1>__REPO_NAME__</h1>
         <div class="subtitle">a city built from git history</div>
@@ -442,6 +487,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             startGrowthAnimation();
         });
         document.getElementById('btn-reset').addEventListener('click', resetCamera);
+
+        // Legend toggle (mobile)
+        const legendToggle = document.getElementById('legend-toggle');
+        const legend = document.getElementById('legend');
+        if (legendToggle && legend) {
+            legendToggle.addEventListener('click', () => {
+                legend.classList.toggle('visible');
+            });
+        }
         
         // Timeline scrubbing
         const timeline = document.getElementById('timeline');
