@@ -161,7 +161,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         // --- Scene setup ---
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x0a0a1a);
-        scene.fog = new THREE.FogExp2(0x0a0a1a, 0.008);
+        scene.fog = new THREE.FogExp2(0x0a0a1a, 0.003);
 
         const camera = new THREE.PerspectiveCamera(
             60, window.innerWidth / window.innerHeight, 0.1, 2000
@@ -179,7 +179,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         controls.maxPolarAngle = Math.PI / 2.1;
 
         // --- Lighting ---
-        const ambient = new THREE.AmbientLight(0x404060, 1.5);
+        const ambient = new THREE.AmbientLight(0x707090, 2.2);
         scene.add(ambient);
 
         const dirLight = new THREE.DirectionalLight(0xffeedd, 2.0);
@@ -196,7 +196,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         scene.add(dirLight);
 
         // Cool fill light from opposite side
-        const fillLight = new THREE.DirectionalLight(0x4466ff, 0.5);
+        const fillLight = new THREE.DirectionalLight(0x4466ff, 0.8);
         fillLight.position.set(-100, 50, -100);
         scene.add(fillLight);
 
@@ -243,12 +243,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         for (const b of buildingData) {
             const color = new THREE.Color(b.color);
-            // Slightly emissive for night city feel
+            const baseEmissive = color.clone().multiplyScalar(0.45);
             const mat = new THREE.MeshStandardMaterial({
                 color: color,
-                roughness: 0.4,
-                metalness: 0.6,
-                emissive: color.clone().multiplyScalar(0.15),
+                roughness: 0.35,
+                metalness: 0.15,
+                emissive: baseEmissive,
             });
 
             const mesh = new THREE.Mesh(boxGeo, mat);
@@ -264,12 +264,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 commit: b.commit,
                 isMerge: b.is_merge,
                 color: b.color,
+                baseEmissive: baseEmissive,
                 originalPosition: new THREE.Vector3(b.x, b.y / 2, b.z),
             };
 
             // Merge commits get a different look - flat and wide
             if (b.is_merge) {
-                mesh.material.emissive = new THREE.Color(0xffffff).multiplyScalar(0.3);
+                mesh.material.emissive = new THREE.Color(0xffffff).multiplyScalar(0.55);
+                mesh.userData.baseEmissive = mesh.material.emissive.clone();
             }
 
             scene.add(mesh);
@@ -440,10 +442,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 const mesh = intersects[0].object;
                 if (hoveredBuilding !== mesh) {
                     if (hoveredBuilding) {
-                        hoveredBuilding.material.emissive.setScalar(0.15);
+                        hoveredBuilding.material.emissive.copy(hoveredBuilding.userData.baseEmissive);
                     }
                     hoveredBuilding = mesh;
-                    hoveredBuilding.material.emissive.setScalar(0.5);
+                    hoveredBuilding.material.emissive.copy(mesh.userData.baseEmissive).multiplyScalar(2.2);
                 }
                 
                 const c = mesh.userData.commit;
@@ -462,7 +464,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 renderer.domElement.style.cursor = 'pointer';
             } else {
                 if (hoveredBuilding) {
-                    hoveredBuilding.material.emissive.setScalar(0.15);
+                    hoveredBuilding.material.emissive.copy(hoveredBuilding.userData.baseEmissive);
                     hoveredBuilding = null;
                 }
                 tooltip.style.display = 'none';
