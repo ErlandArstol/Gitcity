@@ -27,12 +27,12 @@ class City:
     authors: dict[str, dict]  # email -> {name, color, commit_count}
 
 
-# Distinct color palette for authors
+# Distinct vibrant color palette for authors (neon night-city style)
 AUTHOR_COLORS = [
-    "#e74c3c", "#3498db", "#2ecc71", "#f39c12", "#9b59b6",
-    "#1abc9c", "#e67e22", "#34495e", "#e91e63", "#00bcd4",
-    "#8bc34a", "#ff5722", "#607d8b", "#ffc107", "#795548",
-    "#9c27b0", "#03a9f4", "#4caf50", "#ff9800", "#f44336",
+    "#ff2d55", "#2d9bff", "#2dff7a", "#ffb02d", "#b26bff",
+    "#00e5ff", "#ff6b2d", "#5d8bff", "#ff2da1", "#2dffdd",
+    "#a8ff2d", "#ff4d2d", "#ff2d2d", "#ffe52d", "#ff8b2d",
+    "#e52dff", "#2dd4ff", "#2dffb0", "#ff9b2d", "#ff5d8b",
 ]
 
 
